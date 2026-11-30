@@ -11,6 +11,7 @@ import { Quiz, QUIZ_ID } from '@/features/activities/quiz/Quiz'
 import { progressStore } from '@/features/progress/progressStore'
 import { useProgress } from '@/features/progress/useProgress'
 import { cn } from '@/utils/cn'
+import { SITE } from '@/constants/site'
 
 const activities = [
   { key: 'quiz', progressId: QUIZ_ID, title: 'Lagrange point quiz', icon: ListChecks, blurb: `${quizQuestions.length} questions on gravity, the five points and the missions that use them.` },
@@ -34,6 +35,7 @@ export default function ActivitiesPage() {
 
   return (
     <>
+      <title>{`${current.title} · Activities · ${SITE.name}`}</title>
       <PageHeader eyebrow="Activities" title="Test what you know">
         Three short activities for the classroom or on your own. Your best scores are saved in this browser.
       </PageHeader>

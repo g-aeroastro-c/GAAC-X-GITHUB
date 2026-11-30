@@ -31,6 +31,14 @@ describe('ActivitiesPage', () => {
     expect(heading()).toHaveTextContent('Mission matching')
   })
 
+  it('sets the browser tab title to the current activity', async () => {
+    renderAt('/activities')
+    expect(document.title).toBe('Lagrange point quiz · Activities · Lagrange Point Explorer')
+
+    await userEvent.click(screen.getByRole('link', { name: /Spot the point/ }))
+    expect(document.title).toBe('Spot the point · Activities · Lagrange Point Explorer')
+  })
+
   it('shows best scores from saved progress', () => {
     progressStore.recordQuizAttempt('point-identification', 6, 8)
     renderAt('/activities')
