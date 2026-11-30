@@ -48,6 +48,7 @@ const external = 'font-medium text-accent-strong underline underline-offset-4 ho
 export default function AboutPage() {
   return (
     <>
+      <title>{`About · ${SITE.name}`}</title>
       <PageHeader eyebrow="About" title="An open guide to the balance points of space">
         {SITE.name} is a free, open-source introduction to the five Lagrange points of the Sun–Earth system and the
         missions that use them.
