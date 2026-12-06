@@ -35,10 +35,10 @@ describe('ExplorerPage', () => {
   it('selecting a point via buttons updates URL and panel', async () => {
     const router = renderAt('/explore/L1')
     const group = screen.getByRole('group', { name: 'Choose a Lagrange point' })
-    await userEvent.click(within(group).getByRole('button', { name: 'L4' }))
+    await userEvent.click(within(group).getByRole('button', { name: /L4/ }))
     expect(router.state.location.pathname).toBe('/explore/L4')
     expect(screen.getByRole('heading', { level: 2, name: 'Sun–Earth L4' })).toBeInTheDocument()
-    expect(within(group).getByRole('button', { name: 'L4' })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(group).getByRole('button', { name: /L4/ })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText('Stable')).toBeInTheDocument()
   })
 
