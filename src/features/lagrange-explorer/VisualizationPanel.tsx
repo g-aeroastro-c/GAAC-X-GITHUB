@@ -3,6 +3,7 @@ import { ErrorBoundary } from '@/components/ui'
 import { DiagramLegend } from '@/components/visualization/DiagramLegend'
 import { LagrangeDiagram } from '@/components/visualization/LagrangeDiagram'
 import type { LagrangePointId } from '@/types/content'
+import { readJSON, writeJSON } from '@/services/storage/localStore'
 import { cn } from '@/utils/cn'
 import { hasWebGL } from './webgl'
 
@@ -10,6 +11,8 @@ const LagrangeScene3D = lazy(() => import('@/components/visualization/three/Lagr
 
 type Props = { selected: LagrangePointId; onSelect: (id: LagrangePointId) => void }
 type View = '2d' | '3d'
+
+const VIEW_KEY = 'lpe.explorer.view'
 
 const simplifications = [
   'Only the Sun and Earth are included (the “restricted three-body problem”); the Moon and other planets are ignored.',
@@ -26,7 +29,7 @@ function Notice({ children }: { children: string }) {
 
 export function VisualizationPanel({ selected, onSelect }: Props) {
   // 2D is the default: it is lighter, fully keyboard-accessible, crisp on projectors and works everywhere. 3D is opt-in.
-  const [view, setView] = useState<View>('2d')
+  const [view, setView] = useState<View>(() => (readJSON<View>(VIEW_KEY, '2d') === '3d' ? '3d' : '2d'))
   const [webgl] = useState(hasWebGL)
   const diagram = <LagrangeDiagram selected={selected} onSelect={onSelect} />
 
@@ -38,7 +41,10 @@ export function VisualizationPanel({ selected, onSelect }: Props) {
             key={v}
             type="button"
             aria-pressed={view === v}
-            onClick={() => setView(v)}
+            onClick={() => {
+              setView(v)
+              writeJSON(VIEW_KEY, v)
+            }}
             className={cn('rounded px-4 py-1.5 text-sm font-medium', view === v ? 'bg-ink text-white' : 'text-ink hover:bg-ink/5')}
           >
             {v === '2d' ? '2D diagram' : '3D view'}

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
@@ -72,6 +72,26 @@ describe('ExplorerPage', () => {
     renderAt('/explore/L1')
     await userEvent.click(screen.getByRole('button', { name: '3D view' }))
     expect(await screen.findByText('3D scene')).toBeInTheDocument()
+  })
+
+  it('persists the selected visualization across remounts', async () => {
+    webgl.available = true
+    renderAt('/explore/L1')
+    await userEvent.click(screen.getByRole('button', { name: '3D view' }))
+    expect(await screen.findByText('3D scene')).toBeInTheDocument()
+
+    cleanup()
+    renderAt('/explore/L1')
+    expect(await screen.findByText('3D scene')).toBeInTheDocument()
+  })
+
+  it('falls back to 2D for an invalid stored view', () => {
+    webgl.available = true
+    localStorage.setItem('lpe.explorer.view', JSON.stringify('invalid'))
+    renderAt('/explore/L1')
+
+    expect(screen.getByRole('group', { name: /Diagram of the Sun/ })).toBeInTheDocument()
+    expect(screen.queryByText('3D scene')).not.toBeInTheDocument()
   })
 
   it('falls back to 2D if the 3D canvas throws', async () => {
