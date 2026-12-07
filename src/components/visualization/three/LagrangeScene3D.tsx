@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ComponentRef } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useRef, useState, type ComponentRef, type KeyboardEvent } from 'react'
+import { Canvas, invalidate, useFrame, useThree } from '@react-three/fiber'
 import { Html, Line, OrbitControls, useCursor } from '@react-three/drei'
 import { useReducedMotion } from 'motion/react'
 import { Pause, Play, RotateCcw } from 'lucide-react'
@@ -20,6 +20,8 @@ type Props = {
 // three.js can't read CSS variables; these mirror the tokens in src/styles/index.css.
 const COLORS = { sun: '#e8a23a', earth: '#3f7d8c', stable: '#4f8a6b', unstable: '#c4573a', orbit: '#b9b5aa', accent: '#d97745', line: '#d6d3cb' }
 const SECONDS_PER_YEAR = 24
+const ROTATE_STEP = Math.PI / 12
+const ZOOM_STEP = 0.85
 
 const ORBIT_POINTS = Array.from({ length: 129 }, (_, i) => {
   const a = (i / 128) * Math.PI * 2
@@ -120,6 +122,26 @@ export default function LagrangeScene3D({ selected, onSelect }: Props) {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
   const animating = mode === 'inertial' && playing
 
+  function onKeyDown(e: KeyboardEvent) {
+    const c = controls.current
+    if (!c) return
+    const damping = c.enableDamping
+    // Damping eases the change over several frames; reduced motion gets an instant jump instead.
+    if (reduceMotion) c.enableDamping = false
+    switch (e.key) {
+      case 'ArrowLeft': c.setAzimuthalAngle(c.getAzimuthalAngle() - ROTATE_STEP); break
+      case 'ArrowRight': c.setAzimuthalAngle(c.getAzimuthalAngle() + ROTATE_STEP); break
+      case 'ArrowUp': c.setPolarAngle(c.getPolarAngle() - ROTATE_STEP); break
+      case 'ArrowDown': c.setPolarAngle(c.getPolarAngle() + ROTATE_STEP); break
+      case '+': case '=': c.dollyIn(ZOOM_STEP); break // update() clamps to minDistance/maxDistance
+      case '-': case '_': c.dollyOut(ZOOM_STEP); break
+      default: c.enableDamping = damping; return
+    }
+    c.enableDamping = damping
+    e.preventDefault()
+    invalidate()
+  }
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -150,8 +172,10 @@ export default function LagrangeScene3D({ selected, onSelect }: Props) {
 
       <div
         role="group"
-        aria-label="3D view of the Sun, Earth and the five Lagrange points. Drag to rotate, scroll or pinch to zoom. Use the point buttons to select a point."
-        className="relative aspect-[4/3] w-full overflow-hidden rounded-card border border-line bg-card"
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+        aria-label="3D view of the Sun, Earth and the five Lagrange points. Drag or use arrow keys to rotate; scroll, pinch or use plus and minus to zoom. Use the point buttons to select a point."
+        className="relative aspect-[4/3] w-full overflow-hidden rounded-card border border-line bg-card outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <Canvas camera={{ position: [0, 9, 7], fov: 45 }} frameloop={animating ? 'always' : 'demand'} dpr={[1, 2]}>
           <ambientLight intensity={0.6} />
@@ -161,6 +185,9 @@ export default function LagrangeScene3D({ selected, onSelect }: Props) {
           <OrbitControls ref={controls} makeDefault enablePan={false} minDistance={4} maxDistance={24} />
         </Canvas>
       </div>
+      <p className="text-xs text-muted" aria-hidden>
+        Arrow keys rotate · + / − zoom
+      </p>
 
       <p className="text-sm leading-relaxed text-muted" aria-live="polite">
         {mode === 'rotating'
