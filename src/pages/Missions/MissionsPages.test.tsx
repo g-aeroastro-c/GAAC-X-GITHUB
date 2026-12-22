@@ -75,6 +75,17 @@ describe('MissionDetailPage', () => {
     expect(screen.getByRole('heading', { name: 'Also at L2' })).toBeInTheDocument()
   })
 
+  it('announces that image sources and references open in a new tab', () => {
+    renderAt('/missions/jwst')
+    expect(screen.getByRole('link', { name: 'Source (opens in a new tab)' })).toHaveAttribute('target', '_blank')
+    const references = within(screen.getByRole('region', { name: 'References' })).getAllByRole('link')
+    expect(references.length).toBeGreaterThan(0)
+    for (const reference of references) {
+      expect(reference).toHaveAccessibleName(/opens in a new tab/)
+      expect(reference).toHaveAttribute('target', '_blank')
+    }
+  })
+
   it('shows a placeholder when the image fails to load', () => {
     renderAt('/missions/jwst')
     fireEvent.error(screen.getByAltText(/James Webb Space Telescope with its gold mirror/))

@@ -76,7 +76,7 @@ export default function MissionDetailPage() {
                 <>
                   {' · '}
                   <a href={mission.image.sourceUrl} className="underline underline-offset-2 hover:text-ink" target="_blank" rel="noreferrer">
-                    Source
+                    Source{' '}<span className="sr-only">(opens in a new tab)</span>
                   </a>
                 </>
               )}
@@ -133,7 +133,7 @@ export default function MissionDetailPage() {
               {mission.references.map((r) => (
                 <li key={r.url}>
                   <a href={r.url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-accent-strong">
-                    {r.title}
+                    {r.title}{' '}<span className="sr-only">(opens in a new tab)</span>
                   </a>{' '}
                   <span className="text-sm text-muted">— {r.publisher}</span>
                 </li>
